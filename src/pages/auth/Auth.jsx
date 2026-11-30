@@ -39,7 +39,7 @@ export default function AuthPage({ mode, admin = false }) {
 
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || cooldown || !auth.configured) return;
     setError(''); setMessage('');
     const validation = validateAuth(values, mode);
     if (validation) { setError(validation); return; }
@@ -53,7 +53,7 @@ export default function AuthPage({ mode, admin = false }) {
       }
       if (mode === 'forgot') {
         await auth.forgotPassword(email);
-        setMessage('If an account is eligible, a reset link will arrive shortly. Check your spam folder too.');
+        setMessage('If the email matches an eligible account, look for a reset link in your inbox or spam folder. Use the same email address you signed up with.');
         setCooldown(60);
       }
       if (mode === 'verify') {
@@ -73,6 +73,7 @@ export default function AuthPage({ mode, admin = false }) {
   const linkError = mode === 'reset' && new URLSearchParams(location.hash.slice(1)).has('error');
   const invalidRecovery = mode === 'reset' && (!auth.recovering || !auth.user || linkError);
   return <AuthShell title={title} description={description}>
+    {mode === 'forgot' && !auth.configured && <Feedback error>Password reset is unavailable. Please contact the website team.</Feedback>}
     <Feedback error>{error}</Feedback><Feedback>{message}</Feedback>
     {complete ? <Button to="/dashboard">Go to dashboard</Button> : invalidRecovery ? <><Feedback error>This password reset link is missing, expired, or has already been used. Please request a new link.</Feedback><Button to="/forgot-password">Request a new link</Button></> :
       <form className="auth-form grid gap-5" onSubmit={submit}>

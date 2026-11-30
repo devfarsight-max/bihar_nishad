@@ -16,6 +16,8 @@ export function authError(error) {
   const messages = {
     invalid_credentials: 'The email or password is incorrect.',
     email_not_confirmed: 'Please verify your email before signing in.',
+    email_address_invalid: 'Email could not be sent to that address. Check the spelling or contact the website team.',
+    email_address_not_authorized: 'Email delivery is unavailable for this request. Please contact the website team.',
     over_email_send_rate_limit: 'Too many email requests. Please wait before trying again.',
     over_request_rate_limit: 'Too many attempts. Please wait and try again.',
     weak_password: 'Choose a stronger password that meets the project’s password requirements.',
